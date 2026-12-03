@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey Mix Murabba Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop tool, plain and friendly, big buttons for phone use
+   IDEA a honey jar label: amber band on top, simple ledger rows below
+   PICTURE the working screens themselves, one at a time, under the tab bar
+   COLOUR honey amber band, dark brown ink, white panels, green for money in, red for money out
+   TYPE Baloo 2 for titles and numbers, Inter for everything else
+   LAYOUT top band with balance, tab row, one calm column of cards; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#1a1208);--panel:light-dark(#ffffff,#271b0d);--ink:light-dark(#2e1a06,#f7ead6);--soft:light-dark(#7a6248,#c4ad8f);--line:light-dark(#efdfc4,#3e2c17);--honey:#f2a516;--honeyd:light-dark(#c47f00,#f6b93b);--band:light-dark(#f2a516,#7a4e00);--bandink:light-dark(#2e1a06,#fff4dc);--green:light-dark(#2f7a34,#6cc472);--red:light-dark(#c0392b,#ff7b6b);--chip:light-dark(#fff1d2,#3a2810)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2",Inter,sans-serif;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(26px,4vw,34px);margin:0 0 4px}
+h3{font-size:20px;margin:0 0 10px}
+p{margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:var(--band);color:var(--bandink)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:26px;margin:0}
+.brand small{display:block;font-size:13px;opacity:.85}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.who b{background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:20px}
+.demo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;padding-bottom:12px}
+.demo button{font:inherit;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:20px;padding:5px 12px;cursor:pointer}
+.demo button.on{background:var(--bandink);color:var(--band)}
+.bal{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;padding:14px 0 18px;border-top:1px solid color-mix(in srgb,var(--bandink) 25%,transparent)}
+.bal .big{font-size:clamp(36px,7vw,52px)}
+.bal span{display:block;font-size:13px;opacity:.85}
+.bal .mini{font-size:22px}
+nav{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+.tabs a{flex:none;text-decoration:none;color:var(--soft);font-weight:600;padding:10px 14px;border-radius:10px;font-size:15px;white-space:nowrap}
+.tabs a.on{background:var(--chip);color:var(--ink)}
+main{padding-block:22px 60px}
+.view{display:none}.view.on{display:block}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:16px}
+.head p{color:var(--soft)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile .num{font-size:34px}
+.tile span{color:var(--soft);font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--honey);outline-offset:1px}
+input[readonly]{background:var(--chip);font-weight:600}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:12px}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:12px 20px;min-height:46px;cursor:pointer;background:var(--honey);color:#2e1a06}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.g{background:var(--green);color:#fff}.btn.r{background:var(--red);color:#fff}
+.btn.sm{padding:8px 14px;min-height:40px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.item{display:grid;gap:10px;grid-template-columns:1.2fr 1.4fr .8fr .9fr auto;align-items:end;padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px}
+.item .x{background:none;border:0;color:var(--red);font-size:22px;cursor:pointer;min-height:46px;min-width:40px}
+.sub{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));background:var(--chip);padding:10px;border-radius:10px}
+.sub label{font-weight:500;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);border-radius:20px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.chip b{font-family:"Baloo 2",sans-serif;font-size:16px}
+.chip.low{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.total .num{font-size:30px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:8px;border-bottom:1.5px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.st.in_process{background:var(--chip);color:var(--honeyd)}
+.st.delivered{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.st.returned{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.plus{color:var(--green);font-weight:600}.minus{color:var(--red);font-weight:600}
+.filters{display:grid;gap:10px;grid-template-columns:2fr 1fr 1fr;margin-bottom:14px}
+.upd{background:var(--chip);border-radius:12px;padding:14px;margin:4px 0 8px}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin-bottom:10px}
+.bars .t{height:24px;background:var(--chip);border-radius:8px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--honey);border-radius:8px}
+.bars .v{text-align:right;font-weight:600;white-space:nowrap}
+.login{max-width:420px;margin:30px auto}
+.login .jar{display:block;margin:0 auto 10px}
+.note{font-size:13px;color:var(--soft)}
+.hide{display:none!important}
+@media(max-width:720px){.item{grid-template-columns:1fr 1fr}.item>:first-child{grid-column:1/-1}.item .x{justify-self:end}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;text-align:left}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true"><rect x="7" y="2" width="24" height="7" rx="2" fill="#2e1a06"/><path d="M5 12h28c2 0 3 1 3 3v21c0 3-2 5-5 5H7c-3 0-5-2-5-5V15c0-2 1-3 3-3z" fill="#fff4dc"/><path d="M4 22h30v14c0 2-2 4-4 4H8c-2 0-4-2-4-4z" fill="#c47f00"/><circle cx="13" cy="28" r="2.2" fill="#fff4dc" opacity=".7"/></svg>
+        <div><h1>Honey Mix Murabba</h1><small id="today">Okara, Pakistan</small></div>
+      </div>
+      <div class="who" id="who"><span>Logged in as</span><b id="uname">hakeemmushtaq</b><button class="btn sm ghost" style="color:inherit;border-color:currentColor" data-go="login">Log out</button></div>
+    </div>
+    <div class="demo"><span>Preview as:</span><button data-role="admin" class="on">Admin</button><button data-role="user">Awais (user)</button><button data-role="viewer">General (view only)</button></div>
+    <div class="bal" id="bal">
+      <div><span>Total balance (admin only)</span><div class="num big" id="balv"></div></div>
+      <div><span>Money in today</span><div class="num mini plus" id="tin"></div></div>
+      <div><span>Delivery charges today</span><div class="num mini" id="tdel"></div></div>
+      <div><span>Expenses today</span><div class="num mini" id="texp"></div></div>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap tabs" id="tabs">
+  <a href="#home" data-v="home">Home</a>
+  <a href="#send" data-v="send" data-roles="admin user">Send parcel</a>
+  <a href="#parcels" data-v="parcels" data-roles="admin user">Receive / Return</a>
+  <a href="#production" data-v="production">Mix production</a>
+  <a href="#stock" data-v="stock">Stock</a>
+  <a href="#expenses" data-v="expenses" data-roles="admin user">Expenses</a>
+</div></nav>
+
+<main class="wrap">
+<!-- LOGIN -->
+<section class="view" id="v-login">
+  <div class="card login">
+    <svg class="jar" width="64" height="70" viewBox="0 0 38 42" aria-hidden="true"><rect x="7" y="2" width="24" height="7" rx="2" fill="#2e1a06"/><path d="M5 12h28c2 0 3 1 3 3v21c0 3-2 5-5 5H7c-3 0-5-2-5-5V15c0-2 1-3 3-3z" fill="#ffe7b0"/><path d="M4 22h30v14c0 2-2 4-4 4H8c-2 0-4-2-4-4z" fill="#f2a516"/></svg>
+    <h2 style="text-align:center">Login</h2>
+    <p class="note" style="text-align:center;margin-bottom:16px">Admin, Awais or General account</p>
+    <div style="margin-bottom:12px"><label for="lu">Username</label><input id="lu" value="awais"></div>
+    <div style="margin-bottom:16px"><label for="lp">Password</label><input id="lp" type="password" value="********"></div>
+    <button class="btn" style="width:100%" data-go="home">Login</button>
+  </div>
+</section>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="head"><div><h2>Today</h2><p id="hdate"></p></div><a class="btn" href="#send" data-roles="admin user" style="text-decoration:none">+ Send new parcel</a></div>
+  <div class="grid" style="margin-bottom:16px" id="htiles"></div>
+  <div class="card"><h3>Mix Murabba packs in stock</h3><div class="chips" id="hstock"></div></div>
+  <div class="card"><h3>Parcels sent today</h3><div class="scroll"><table class="stack" id="htoday"></table></div></div>
+  <div class="card" data-roles="admin"><h3>Money in and out (admin)</h3><div class="scroll"><table class="stack" id="ledger"></table></div></div>
+</section>
+
+<!-- SEND -->
+<section class="view" id="v-send">
+  <div class="head"><div><h2>Send parcel</h2><p>Date is filled in automatically (Pakistan time)</p></div></div>
+  <div class="card">
+    <div class="f2">
+      <div><label for="sd">Date</label><input id="sd" readonly></div>
+      <div><label for="sn">Customer name</label><input id="sn" value="Muhammad Bilal"></div>
+      <div><label for="sc">City</label><input id="sc" value="Faisalabad"></div>
+      <div><label for="sp">Phone (optional)</label><input id="sp" value="0300 1234567"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head" style="margin-bottom:10px"><h3 style="margin:0">What is in the parcel</h3><div class="chips" id="sstock"></div></div>
+    <div class="item">
+      <div><label>Type</label><select><option>Single item</option><option>Mix Murabba (stock)</option><option>Mix Murabba (make new)</option></select></div>
+      <div><label>Item</label><select><option>Bahi</option><option>Saib</option><option>Harir</option><option>Gagor</option><option>Amla</option><option>Honey</option></select></div>
+      <div><label>Qty (kg)</label><input value="1"></div>
+      <div><label>Price (Rs)</label><input value="1200"></div>
+      <button class="x" aria-label="Remove item">&times;</button>
+    </div>
+    <div class="item">
+      <div><label>Type</label><select><option>Mix Murabba (stock)</option><option>Single item</option><option>Mix Murabba (make new)</option></select></div>
+      <div><label>Pack</label><select><option>Dabi 1/2 kg (8 left)</option><option>Dabi 1 Pao (5 left)</option></select></div>
+      <div><label>Qty (dabi)</label><input value="2"></div>
+      <div><label>Price (Rs)</label><input value="3000"></div>
+      <button class="x" aria-label="Remove item">&times;</button>
+    </div>
+    <div class="item">
+      <div><label>Type</label><select><option>Mix Murabba (make new)</option><option>Single item</option><option>Mix Murabba (stock)</option></select></div>
+      <div><label>Note</label><input value="No stock of 1 kg, made fresh"></div>
+      <div><label>Qty (kg)</label><input value="1"></div>
+      <div><label>Price (Rs)</label><input value="2800"></div>
+      <button class="x" aria-label="Remove item">&times;</button>
+      <div class="sub" id="cmix"></div>
+    </div>
+    <button class="btn ghost">+ Add item</button>
+    <div class="f2" style="margin-top:16px">
+      <div><label for="sdc">Delivery charge you paid (Rs)</label><input id="sdc" value="250"></div>
+      <div><label for="stn">Tracking no. (optional)</label><input id="stn" value="TCS 7781 2290"></div>
+    </div>
+    <div class="total"><div><span class="note">Parcel price</span><div class="num">Rs 7,000</div></div><button class="btn">Save parcel</button></div>
+  </div>
+</section>
+
+<!-- PARCELS -->
+<section class="view" id="v-parcels">
+  <div class="head"><div><h2>Receive money / Return</h2><p>Find a parcel, then mark it delivered or returned</p></div></div>
+  <div class="filters">
+    <div><label for="q">Search name or city</label><input id="q" placeholder="e.g. Bilal"></div>
+    <div><label for="qd">Date</label><input id="qd" type="date"></div>
+    <div><label for="qs">Status</label><select id="qs"><option value="">All</option><option value="in_process">In process</option><option value="delivered">Delivered</option><option value="returned">Returned</option></select></div>
+  </div>
+  <div class="card"><div class="scroll"><table class="stack" id="plist"></table></div></div>
+</section>
+
+<!-- PRODUCTION -->
+<section class="view" id="v-production">
+  <div class="head"><div><h2>Mix Murabba new production</h2><p>Enter what you used and how many dabis you made</p></div></div>
+  <div class="card" data-roles="admin user">
+    <h3>Ingredients used (kg)</h3>
+    <div class="f2" id="pin"></div>
+    <h3 style="margin-top:8px">Packs made</h3>
+    <div class="f2"><div><label for="pk1">Dabi 1/2 kg</label><input id="pk1" value="10"></div><div><label for="pk2">Dabi 1 Pao</label><input id="pk2" value="5"></div><div><label for="pdn">Note</label><input id="pdn" value="Batch for December"></div></div>
+    <div class="total"><span class="note">Saves with today's date</span><button class="btn">Save production</button></div>
+  </div>
+  <div class="card"><h3>Past batches</h3><div class="scroll"><table class="stack" id="plog"></table></div></div>
+</section>
+
+<!-- STOCK -->
+<section class="view" id="v-stock">
+  <div class="head"><div><h2>Stock</h2><p>Packs made minus packs sent. Returned parcels go back into stock.</p></div></div>
+  <div class="card"><h3>Mix Murabba packs</h3><div class="scroll"><table id="stbl"></table></div></div>
+  <div class="card"><h3>Ingredients used this month (kg)</h3><div class="bars" id="use"></div></div>
+</section>
+
+<!-- EXPENSES -->
+<section class="view" id="v-expenses">
+  <div class="head"><div><h2>Today's expenses</h2><p>Every expense is taken out of the balance</p></div></div>
+  <div class="card">
+    <div class="f2"><div><label for="ed">What for</label><input id="ed" value="Packing tape and boxes"></div><div><label for="ea">Amount (Rs)</label><input id="ea" value="650"></div></div>
+    <button class="btn">Add expense</button>
+  </div>
+  <div class="card"><h3>Expenses list</h3><div class="scroll"><table class="stack" id="elist"></table></div><div class="total"><span class="note">Total today</span><div class="num minus" id="etot"></div></div></div>
+</section>
+<p class="note">Preview only: buttons do not save anything, all names and numbers are sample data.</p>
+</main>
+
+<script>
+{
+const ING=['Saib','Bahi','Harir','Gagor','Amla','Honey','Badam','Kishmish'];
+const USED=[6,5,4,3,4,8,1,1];
+const PACKS=[{n:'Dabi 1/2 kg',made:30,sent:22},{n:'Dabi 1 Pao',made:15,sent:10}];
+const P=[
+ {d:'03 Dec',name:'Muhammad Bilal',city:'Faisalabad',items:'1 kg Bahi, 2 x Dabi 1/2 kg',price:4200,del:250,st:'in_process',rec:0},
+ {d:'03 Dec',name:'Ayesha Khan',city:'Lahore',items:'1 kg Harir + 1 kg Amla',price:2600,del:220,st:'in_process',rec:0},
+ {d:'03 Dec',name:'Usman Ali',city:'Multan',items:'3 x Dabi 1 Pao',price:2400,del:200,st:'in_process',rec:0},
+ {d:'02 Dec',name:'Sana Tariq',city:'Karachi',items:'2 x Dabi 1/2 kg',price:3000,del:350,st:'delivered',rec:3000},
+ {d:'02 Dec',name:'Hamza Iqbal',city:'Sahiwal',items:'1 kg Saib, 1 kg Honey',price:3800,del:180,st:'delivered',rec:3800},
+ {d:'01 Dec',name:'Rizwan Ahmed',city:'Okara',items:'1 x Dabi 1/2 kg',price:1500,del:150,st:'returned',rec:0}
+];
+const EXP=[{t:'Packing tape and boxes',a:650},{t:'Rickshaw to TCS office',a:300}];
+const BATCH=[{d:'28 Nov',ing:'Saib 3, Bahi 3, Harir 2, Gagor 2, Amla 2, Honey 4, Badam 0.5, Kishmish 0.5',h:20,q:10},{d:'15 Nov',ing:'Saib 3, Bahi 2, Harir 2, Gagor 1, Amla 2, Honey 4, Badam 0.5, Kishmish 0.5',h:10,q:5}];
+const rs=n=>'Rs '+Math.abs(n).toLocaleString('en-PK');
+const $=id=>document.getElementById(id);
+let role='admin';
+
+const now=new Date();
+const pk=new Date(now.getTime()+(now.getTimezoneOffset()+300)*60000);
+const ds=pk.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('today').textContent='Okara, Pakistan, '+ds;
+$('hdate').textContent=ds;
+$('sd').value=pk.toLocaleDateString('en-GB');
+
+const today=P.filter(p=>p.d==='03 Dec');
+const tin=3000+3800, tdel=today.reduce((s,p)=>s+p.del,0), texp=EXP.reduce((s,e)=>s+e.a,0);
+$('balv').textContent=rs(48650);
+$('tin').textContent='+ '+rs(tin);
+$('tdel').textContent='- '+rs(tdel);
+$('texp').textContent='- '+rs(texp);
+
+const stockChips=()=>PACKS.map(k=>{const l=k.made-k.sent;return `<span class="chip${l<6?' low':''}">${k.n}: <b>${l}</b> left</span>`}).join('');
+$('hstock').innerHTML=stockChips();
+$('sstock').innerHTML=stockChips();
+
+$('htiles').innerHTML=[
+ ['Sent today',today.length],
+ ['In process',P.filter(p=>p.st==='in_process').length],
+ ['Delivered',P.filter(p=>p.st==='delivered').length],
+ ['Returned',P.filter(p=>p.st==='returned').length]
+].map(t=>`<div class="tile"><div class="num">${t[1]}</div><span>${t[0]}</span></div>`).join('');
+
+const stName={in_process:'In process',delivered:'Delivered',returned:'Returned'};
+$('htoday').innerHTML='<thead><tr><th>Name</th><th>City</th><th>Items</th><th>Status</th></tr></thead>'+
+ today.map(p=>`<tr><td data-l="Name">${p.name}</td><td data-l="City">${p.city}</td><td data-l="Items">${p.items}</td><td data-l="Status"><span class="st ${p.st}">${stName[p.st]}</span></td></tr>`).join('');
+
+const L=[['Sana Tariq, Karachi','Parcel money',3000],['Hamza Iqbal, Sahiwal','Parcel money',3800],...today.map(p=>[p.name+', '+p.city,'Delivery charge',-p.del]),...EXP.map(e=>[e.t,'Expense',-e.a])];
+$('ledger').innerHTML='<thead><tr><th>Detail</th><th>Type</th><th class="n">Amount</th></tr></thead>'+
+ L.map(l=>`<tr><td data-l="Detail">${l[0]}</td><td data-l="Type">${l[1]}</td><td class="n ${l[2]>0?'plus':'minus'}" data-l="Amount">${l[2]>0?'+ ':'- '}${rs(l[2])}</td></tr>`).join('');
+
+$('cmix').innerHTML='<label style="grid-column:1/-1;font-weight:600">Ingredients for this new mix (kg)</label>'+ING.map((n,i)=>`<div><label for="cm${i}">${n}</label><input id="cm${i}" value="${[0.2,0.15,0.1,0.1,0.1,0.3,0.03,0.02][i]}"></div>`).join('');
+$('pin').innerHTML=ING.map((n,i)=>`<div><label for="pi${i}">${n}</label><input id="pi${i}" value="${[3,3,2,2,2,4,0.5,0.5][i]}"></div>`).join('');
+
+const drawList=()=>{
+ const q=$('q').value.trim().toLowerCase(),s=$('qs').value;
+ const rows=P.filter(p=>(!q||(p.name+p.city).toLowerCase().includes(q))&&(!s||p.st===s));
+ $('plist').innerHTML='<thead><tr><th>Date</th><th>Name</th><th>City</th><th>Status</th><th class="n">Price</th><th class="n">Delivery</th><th class="n">Received</th><th class="n">Net</th><th></th></tr></thead>'+
+ (rows.length?rows.map((p,i)=>{const net=p.rec-p.del;return `<tr><td data-l="Date">${p.d}</td><td data-l="Name"><b>${p.name}</b></td><td data-l="City">${p.city}</td><td data-l="Status"><span class="st ${p.st}">${stName[p.st]}</span></td><td class="n" data-l="Price">${rs(p.price)}</td><td class="n minus" data-l="Delivery">- ${rs(p.del)}</td><td class="n" data-l="Received">${p.rec?rs(p.rec):''}</td><td class="n ${net>=0?'plus':'minus'}" data-l="Net">${p.st==='in_process'?'':(net>=0?'+ ':'- ')+rs(net)}</td><td data-l="">${p.st==='in_process'?'<button class="btn sm ghost" data-open="'+i+'">Update</button>':''}</td></tr>${p.st==='in_process'&&i===0?`<tr><td colspan="9" style="border:0;padding:0"><div class="upd"><div class="f2"><div><label for="ra">Money received (Rs)</label><input id="ra" value="${p.price}"></div><div><label>Net after delivery</label><input readonly value="+ ${rs(p.price-p.del)}"></div></div><div class="row"><button class="btn g">Mark delivered</button><button class="btn r">Mark returned (no money)</button></div></div></td></tr>`:''}`}).join(''):'<tr><td colspan="9" class="note">No parcel found</td></tr>');
+};
+$('q').addEventListener('input',drawList);
+$('qs').addEventListener('change',drawList);
+drawList();
+
+$('plog').innerHTML='<thead><tr><th>Date</th><th>Ingredients used (kg)</th><th class="n">1/2 kg</th><th class="n">Pao</th></tr></thead>'+
+ BATCH.map(b=>`<tr><td data-l="Date">${b.d}</td><td data-l="Ingredients">${b.ing}</td><td class="n" data-l="1/2 kg">${b.h}</td><td class="n" data-l="Pao">${b.q}</td></tr>`).join('');
+
+$('stbl').innerHTML='<thead><tr><th>Pack</th><th class="n">Made</th><th class="n">Sent</th><th class="n">In stock</th></tr></thead>'+
+ PACKS.map(k=>`<tr><td>${k.n}</td><td class="n">${k.made}</td><td class="n">${k.sent}</td><td class="n"><b class="num" style="font-size:22px">${k.made-k.sent}</b></td></tr>`).join('');
+const mx=Math.max(...USED);
+$('use').innerHTML=ING.map((n,i)=>`<div class="b"><span>${n}</span><div class="t"><i style="width:${USED[i]/mx*100}%"></i></div><span class="v">${USED[i]} kg</span></div>`).join('');
+
+$('elist').innerHTML='<thead><tr><th>What for</th><th class="n">Amount</th></tr></thead>'+EXP.map(e=>`<tr><td data-l="What for">${e.t}</td><td class="n minus" data-l="Amount">- ${rs(e.a)}</td></tr>`).join('');
+$('etot').textContent='- '+rs(texp);
+
+const names={admin:'hakeemmushtaq',user:'awais',viewer:'general'};
+const show=()=>{
+ let v=(location.hash||'#home').slice(1);
+ const tab=document.querySelector(`.tabs a[data-v="${v}"]`);
+ if(v!=='login'&&(!tab||(tab.dataset.roles&&!tab.dataset.roles.includes(role))))v='home';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ document.querySelectorAll('[data-roles]').forEach(e=>e.classList.toggle('hide',!e.dataset.roles.includes(role)));
+ $('bal').classList.toggle('hide',role!=='admin'||v==='login');
+ $('who').classList.toggle('hide',v==='login');
+ document.querySelector('nav').classList.toggle('hide',v==='login');
+ $('uname').textContent=names[role];
+};
+document.querySelectorAll('.demo button').forEach(b=>b.addEventListener('click',()=>{
+ role=b.dataset.role;
+ document.querySelectorAll('.demo button').forEach(x=>x.classList.toggle('on',x===b));
+ if(location.hash==='#login')location.hash='home';
+ show();
+}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.go}));
+document.addEventListener('click',e=>{if(e.target.matches('.btn')&&!e.target.dataset.go&&!e.target.closest('a'))e.preventDefault()});
+window.addEventListener('hashchange',show);
+show();
+}
+</script>
+</body>
+</html>
