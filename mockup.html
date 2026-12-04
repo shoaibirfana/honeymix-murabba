@@ -61,6 +61,8 @@ input[readonly]{background:var(--chip);font-weight:600}
 .btn.sm{padding:8px 14px;min-height:40px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .item{display:grid;gap:10px;grid-template-columns:1.2fr 1.4fr .8fr .9fr auto;align-items:end;padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px}
+/* mix rows have one more box */
+.item.mix{grid-template-columns:1.1fr 1.3fr 1.1fr .7fr .8fr auto}
 .item .x{background:none;border:0;color:var(--red);font-size:22px;cursor:pointer;min-height:46px;min-width:40px}
 .sub{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));background:var(--chip);padding:10px;border-radius:10px}
 .sub label{font-weight:500;font-size:13px}
@@ -98,7 +100,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .incrow .f2{margin:10px 0}
 .lock{font-size:12px;color:var(--soft);font-weight:500}
 tr.pick{cursor:pointer}tr.pick:hover td{background:var(--chip)}tr.sel td{background:var(--chip)}
-@media(max-width:720px){.item{grid-template-columns:1fr 1fr}.item>:first-child{grid-column:1/-1}.item .x{justify-self:end}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
+@media(max-width:720px){.item{grid-template-columns:1fr 1fr}.item>:first-child,.item>:nth-child(2){grid-column:1/-1}.item.oth .x{grid-column:1/-1}.item.mix{grid-template-columns:1fr 1fr}.item .x{justify-self:end}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;text-align:left}.stack td:empty{display:none}}
 </style>
 </head>
@@ -168,33 +170,12 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:var(--chip)}tr.sel td{backgro
   </div>
   <div class="card">
     <div class="head" style="margin-bottom:10px"><h3 style="margin:0">What is in the parcel</h3><div class="chips" id="sstock"></div></div>
-    <div class="item">
-      <div><label>Type</label><select><option>Single item</option><option>Mix Murabba (stock)</option><option>Mix Murabba (make new)</option></select></div>
-      <div><label>Item</label><select><option>Bahi</option><option>Saib</option><option>Harir</option><option>Gagor</option><option>Amla</option><option>Honey</option></select></div>
-      <div><label>Qty (kg)</label><input value="1"></div>
-      <div><label>Price (Rs)</label><input value="1200"></div>
-      <button class="x" aria-label="Remove item">&times;</button>
-    </div>
-    <div class="item">
-      <div><label>Type</label><select><option>Mix Murabba (stock)</option><option>Single item</option><option>Mix Murabba (make new)</option></select></div>
-      <div><label>Pack</label><select><option>Dabi 1/2 kg (8 left)</option><option>Dabi 1 Pao (5 left)</option></select></div>
-      <div><label>Qty (dabi)</label><input value="2"></div>
-      <div><label>Price (Rs)</label><input value="3000"></div>
-      <button class="x" aria-label="Remove item">&times;</button>
-    </div>
-    <div class="item">
-      <div><label>Type</label><select><option>Mix Murabba (make new)</option><option>Single item</option><option>Mix Murabba (stock)</option></select></div>
-      <div><label>Note</label><input value="No stock of 1 kg, made fresh"></div>
-      <div><label>Qty (kg)</label><input value="1"></div>
-      <div><label>Price (Rs)</label><input value="2800"></div>
-      <button class="x" aria-label="Remove item">&times;</button>
-      <div class="sub" id="cmix"></div>
-    </div>
-    <button class="btn ghost">+ Add item</button>
+    <div id="items"></div>
+    <button class="btn ghost" id="addItem" type="button">+ Add more item</button>
     <div class="f2" style="margin-top:16px">
       <div><label for="sdc">Delivery charge you paid (Rs)</label><input id="sdc" value="250"></div>
     </div>
-    <div class="total"><div><span class="note">Parcel price</span><div class="num">Rs 7,000</div></div><button class="btn">Save parcel</button></div>
+    <div class="total"><div><span class="note">Parcel price</span><div class="num" id="ptot">Rs 0</div></div><button class="btn">Save parcel</button></div>
   </div>
   <div class="card">
     <h3>Waiting for details</h3>
@@ -259,7 +240,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:var(--chip)}tr.sel td{backgro
 {
 const ING=['Saib','Bahi','Harir','Gagor','Amla','Honey','Badam','Kishmish'];
 const USED=[6,5,4,3,4,8,1,1];
-const PACKS=[{n:'Dabi 1/2 kg',made:30,sent:22},{n:'Dabi 1 Pao',made:15,sent:10}];
+const PACKS=[{n:'Dabi 1/2 kg',kg:0.5,made:30,sent:22},{n:'Dabi 1 Pao',kg:0.25,made:15,sent:10}];
 const now=new Date();
 const pk=new Date(now.getTime()+(now.getTimezoneOffset()+300)*60000);
 const dayAt=o=>{const x=new Date(pk);x.setDate(x.getDate()-o);return x};
@@ -305,7 +286,7 @@ $('tin').textContent='+ '+rs(tin);
 $('tdel').textContent='- '+rs(tdel);
 $('texp').textContent='- '+rs(texp);
 
-const stockChips=()=>PACKS.map(k=>{const l=k.made-k.sent;return `<span class="chip${l<6?' low':''}">${k.n}: <b>${l}</b> left</span>`}).join('');
+const stockChips=()=>PACKS.map(k=>{const l=k.made-k.sent;return `<span class="chip${l<6?' low':''}">${k.n}: <b>${l}</b> left</span>`}).join('')+`<span class="chip">Total: <b>${PACKS.reduce((s,k)=>s+(k.made-k.sent)*k.kg,0)}</b> kg</span>`;
 $('hstock').innerHTML=stockChips();
 $('sstock').innerHTML=stockChips();
 
@@ -325,7 +306,40 @@ const L=[...got.map(p=>[p.name+', '+p.city,'Parcel money',p.rec]),...today.filte
 $('ledger').innerHTML='<thead><tr><th>Detail</th><th>Type</th><th class="n">Amount</th></tr></thead>'+
  L.map(l=>`<tr><td data-l="Detail">${l[0]}</td><td data-l="Type">${l[1]}</td><td class="n ${l[2]>0?'plus':'minus'}" data-l="Amount">${l[2]>0?'+ ':'- '}${rs(l[2])}</td></tr>`).join('');
 
-$('cmix').innerHTML='<label style="grid-column:1/-1;font-weight:600">Ingredients for this new mix (kg)</label>'+ING.map((n,i)=>`<div><label for="cm${i}">${n}</label><input id="cm${i}" value="${[0.2,0.15,0.1,0.1,0.1,0.3,0.03,0.02][i]}"></div>`).join('');
+/* Parcel item builder */
+const left=k=>k.made-k.sent;
+const IT=[{t:'mix',pk:0,q:2,pr:3000},{t:'mix',pk:1,q:1,pr:800},{t:'other',d:'Desi ghee 1 kg',q:1,pr:2200}];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const drawItems=()=>{
+ $('items').innerHTML=IT.map((it,i)=>{
+  const typ=`<div><label for="it-t${i}">Type</label><select id="it-t${i}" data-i="${i}" data-k="t"><option value="mix"${it.t==='mix'?' selected':''}>Mix Murabba</option><option value="other"${it.t==='other'?' selected':''}>Other product</option></select></div>`;
+  const del=`<button class="x" type="button" data-rm="${i}" aria-label="Remove item">&times;</button>`;
+  if(it.t==='mix'){
+   const k=PACKS[it.pk],l=left(k),over=it.q>l;
+   return `<div class="item mix">${typ}
+    <div><label for="it-n${i}">Item</label><input id="it-n${i}" readonly value="Honey Mix Murabba"></div>
+    <div><label for="it-p${i}">Pack</label><select id="it-p${i}" data-i="${i}" data-k="pk">${PACKS.map((x,j)=>`<option value="${j}"${j===it.pk?' selected':''}>${x.n.replace('Dabi ','')} (${left(x)} left)</option>`).join('')}</select></div>
+    <div><label for="it-q${i}">Qty (dabi)</label><input id="it-q${i}" type="number" min="1" data-i="${i}" data-k="q" value="${it.q}"></div>
+    <div><label for="it-r${i}">Price (Rs)</label><input id="it-r${i}" type="number" min="0" data-i="${i}" data-k="pr" value="${it.pr}"></div>${del}
+    <p class="${over?'minus':'note'}" style="grid-column:1/-1;margin:0">${over?`Only ${l} in stock. Add new production first.`:`${l} ${k.n} in stock. This line = ${(it.q*k.kg).toLocaleString('en-PK')} kg.`}</p></div>`;
+  }
+  return `<div class="item oth">${typ}
+    <div><label for="it-d${i}">Item detail</label><input id="it-d${i}" data-i="${i}" data-k="d" placeholder="e.g. Desi ghee 1 kg" value="${esc(it.d)}"></div>
+    <div><label for="it-q${i}">Qty</label><input id="it-q${i}" type="number" min="1" data-i="${i}" data-k="q" value="${it.q}"></div>
+    <div><label for="it-r${i}">Price (Rs)</label><input id="it-r${i}" type="number" min="0" data-i="${i}" data-k="pr" value="${it.pr}"></div>${del}</div>`;
+ }).join('')||'<p class="note" style="margin-bottom:10px">No items yet. Press "Add more item".</p>';
+ $('ptot').textContent=rs(IT.reduce((s,it)=>s+(+it.pr||0),0));
+};
+$('items').addEventListener('change',e=>{const el=e.target,i=el.dataset.i,k=el.dataset.k;if(i==null||k==='d'||k==='pr')return;
+ if(k==='t'){IT[i]=el.value==='mix'?{t:'mix',pk:0,q:1,pr:1500}:{t:'other',d:'',q:1,pr:''}}
+ else IT[i][k]=+el.value;
+ drawItems()});
+$('items').addEventListener('input',e=>{const el=e.target,i=el.dataset.i,k=el.dataset.k;if(i==null)return;
+ if(k==='d')IT[i].d=el.value;
+ if(k==='pr'){IT[i].pr=+el.value;$('ptot').textContent=rs(IT.reduce((s,it)=>s+(+it.pr||0),0))}});
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){IT.splice(+b.dataset.rm,1);drawItems()}});
+$('addItem').addEventListener('click',()=>{IT.push({t:'mix',pk:0,q:1,pr:1500});drawItems()});
+drawItems();
 $('pin').innerHTML=ING.map((n,i)=>`<div><label for="pi${i}">${n}</label><input id="pi${i}" value="${[3,3,2,2,2,4,0.5,0.5][i]}"></div>`).join('');
 
 /* Waiting for details */

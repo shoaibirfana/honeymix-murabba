@@ -112,22 +112,20 @@ CREATE INDEX idx_parcels_name   ON parcels(customer_name);
 CREATE INDEX idx_parcels_status ON parcels(status);
 CREATE INDEX idx_parcels_no     ON parcels(parcel_no);
 
-/* Lines inside a parcel. Three kinds:
-   ingredient : loose item, e.g. 1 kg Bahi          -> ingredient_id + quantity (kg)
-   mix_stock  : Mix Murabba from produced stock     -> pack_type_id + quantity (packs)
-   mix_custom : Mix Murabba not in stock, made now  -> quantity (kg) + parcel_item_components */
+/* Lines inside a parcel. "+ Add more item" adds one line. Two types:
+   mix   : Honey Mix Murabba from stock -> pack_type_id + quantity (dabis); cannot exceed stock (checked in app)
+   other : any other product            -> description typed by user + quantity */
 CREATE TABLE parcel_items (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    parcel_id     INTEGER NOT NULL REFERENCES parcels(id) ON DELETE CASCADE,
-    item_type     TEXT NOT NULL CHECK (item_type IN ('ingredient', 'mix_stock', 'mix_custom')),
-    ingredient_id INTEGER REFERENCES ingredients(id),
-    pack_type_id  INTEGER REFERENCES pack_types(id),
-    quantity      REAL NOT NULL CHECK (quantity > 0),
-    price         REAL NOT NULL DEFAULT 0 CHECK (price >= 0),
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    parcel_id    INTEGER NOT NULL REFERENCES parcels(id),
+    item_type    TEXT NOT NULL CHECK (item_type IN ('mix', 'other')),
+    pack_type_id INTEGER REFERENCES pack_types(id),
+    description  TEXT,
+    quantity     REAL NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    price        REAL CHECK (price >= 0),
     CHECK (
-        (item_type = 'ingredient' AND ingredient_id IS NOT NULL AND pack_type_id IS NULL) OR
-        (item_type = 'mix_stock'  AND pack_type_id  IS NOT NULL AND ingredient_id IS NULL) OR
-        (item_type = 'mix_custom' AND ingredient_id IS NULL     AND pack_type_id IS NULL)
+        (item_type = 'mix'   AND pack_type_id IS NOT NULL AND description IS NULL) OR
+        (item_type = 'other' AND pack_type_id IS NULL     AND description IS NOT NULL)
     )
 );
 
@@ -137,14 +135,6 @@ CREATE TRIGGER parcel_items_no_delete BEFORE DELETE ON parcel_items
 BEGIN
     SELECT RAISE(ABORT, 'Items of a saved parcel cannot be deleted');
 END;
-
-/* Ingredient breakdown of a custom mix line (only for item_type = 'mix_custom') */
-CREATE TABLE parcel_item_components (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    parcel_item_id INTEGER NOT NULL REFERENCES parcel_items(id) ON DELETE CASCADE,
-    ingredient_id  INTEGER NOT NULL REFERENCES ingredients(id),
-    quantity_kg    REAL NOT NULL CHECK (quantity_kg > 0)
-);
 
 /* 6. TODAY EXPENSES (tab: "Expenses") */
 CREATE TABLE expenses (
@@ -171,13 +161,13 @@ SELECT
               WHERE po.pack_type_id = pt.id), 0) AS packs_made,
     COALESCE((SELECT SUM(pi.quantity) FROM parcel_items pi
               JOIN parcels p ON p.id = pi.parcel_id
-              WHERE pi.pack_type_id = pt.id AND pi.item_type = 'mix_stock'
+              WHERE pi.pack_type_id = pt.id AND pi.item_type = 'mix'
                 AND p.status <> 'returned'), 0) AS packs_sent,
     COALESCE((SELECT SUM(po.packs_made) FROM production_outputs po
               WHERE po.pack_type_id = pt.id), 0)
   - COALESCE((SELECT SUM(pi.quantity) FROM parcel_items pi
               JOIN parcels p ON p.id = pi.parcel_id
-              WHERE pi.pack_type_id = pt.id AND pi.item_type = 'mix_stock'
+              WHERE pi.pack_type_id = pt.id AND pi.item_type = 'mix'
                 AND p.status <> 'returned'), 0) AS packs_in_stock
 FROM pack_types pt;
 
