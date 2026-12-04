@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey Mix Murabba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop tool, plain and friendly, big buttons for phone use
+   IDEA a honey jar label: amber band on top, simple ledger rows below
+   PICTURE the working screens themselves, one at a time, under the tab bar
+   COLOUR honey amber band, dark brown ink, white panels, green for money in, red for money out
+   TYPE Baloo 2 for titles and numbers, Inter for everything else
+   LAYOUT top band with balance, tab row, one calm column of cards; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#1a1208);--panel:light-dark(#ffffff,#271b0d);--ink:light-dark(#2e1a06,#f7ead6);--soft:light-dark(#7a6248,#c4ad8f);--line:light-dark(#efdfc4,#3e2c17);--honey:#f2a516;--honeyd:light-dark(#c47f00,#f6b93b);--band:light-dark(#f2a516,#7a4e00);--bandink:light-dark(#2e1a06,#fff4dc);--green:light-dark(#2f7a34,#6cc472);--red:light-dark(#c0392b,#ff7b6b);--chip:light-dark(#fff1d2,#3a2810)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2",Inter,sans-serif;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(26px,4vw,34px);margin:0 0 4px}
+h3{font-size:20px;margin:0 0 10px}
+p{margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:var(--band);color:var(--bandink)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:26px;margin:0}
+.brand small{display:block;font-size:13px;opacity:.85}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.who b{background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:20px}
+.demo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;padding-bottom:12px}
+.demo button{font:inherit;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:20px;padding:5px 12px;cursor:pointer}
+.demo button.on{background:var(--bandink);color:var(--band)}
+.bal{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;padding:14px 0 18px;border-top:1px solid color-mix(in srgb,var(--bandink) 25%,transparent)}
+.bal .big{font-size:clamp(36px,7vw,52px)}
+.bal span{display:block;font-size:13px;opacity:.85}
+.bal .mini{font-size:22px}
+nav{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+.tabs a{flex:none;text-decoration:none;color:var(--soft);font-weight:600;padding:10px 14px;border-radius:10px;font-size:15px;white-space:nowrap}
+.tabs a.on{background:var(--chip);color:var(--ink)}
+main{padding-block:22px 60px}
+.view{display:none}.view.on{display:block}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:16px}
+.head p{color:var(--soft)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile .num{font-size:34px}
+.tile span{color:var(--soft);font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--honey);outline-offset:1px}
+input[readonly]{background:var(--chip);font-weight:600}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:12px}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:12px 20px;min-height:46px;cursor:pointer;background:var(--honey);color:#2e1a06}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.g{background:var(--green);color:#fff}.btn.r{background:var(--red);color:#fff}
+.btn.sm{padding:8px 14px;min-height:40px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.item{display:grid;gap:10px;grid-template-columns:1.2fr 1.4fr .8fr .9fr auto;align-items:end;padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px}
+/* mix rows have one more box */
+.item.mix{grid-template-columns:1.1fr 1.3fr 1.1fr .7fr .8fr auto}
+.item .x{background:none;border:0;color:var(--red);font-size:22px;cursor:pointer;min-height:46px;min-width:40px}
+.sub{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));background:var(--chip);padding:10px;border-radius:10px}
+.sub label{font-weight:500;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);border-radius:20px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.chip b{font-family:"Baloo 2",sans-serif;font-size:16px}
+.chip.low{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.total .num{font-size:30px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:8px;border-bottom:1.5px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.st.in_process{background:var(--chip);color:var(--honeyd)}
+.st.delivered{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.st.returned{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.plus{color:var(--green);font-weight:600}.minus{color:var(--red);font-weight:600}
+.filters{display:grid;gap:10px;grid-template-columns:2fr 1fr 1fr;margin-bottom:14px}
+.upd{background:var(--chip);border-radius:12px;padding:14px;margin:4px 0 8px}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin-bottom:10px}
+.bars .t{height:24px;background:var(--chip);border-radius:8px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--honey);border-radius:8px}
+.bars .v{text-align:right;font-weight:600;white-space:nowrap}
+.login{max-width:420px;margin:30px auto}
+.login .jar{display:block;margin:0 auto 10px}
+.note{font-size:13px;color:var(--soft)}
+.hide{display:none!important}
+.rule{background:var(--chip);border-left:4px solid var(--honey);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.miss{color:var(--soft);font-style:italic;font-size:14px}
+.st.inc{background:transparent;border:1.5px dashed var(--honeyd);color:var(--honeyd)}
+.st.done{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.incrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.incrow .f2{margin:10px 0}
+.lock{font-size:12px;color:var(--soft);font-weight:500}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--chip)}tr.sel td{background:var(--chip)}
+@media(max-width:720px){.item{grid-template-columns:1fr 1fr}.item>:first-child,.item>:nth-child(2){grid-column:1/-1}.item.oth .x{grid-column:1/-1}.item.mix{grid-template-columns:1fr 1fr}.item .x{justify-self:end}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;text-align:left}.stack td:empty{display:none}}
+</style>
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.18);background:var(--green);color:#fff}
+.toast.err{background:var(--red)}
+.loading{color:var(--soft);font-size:14px;padding:8px 0}
+.err-box{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:10px}
+.btn[disabled]{opacity:.55;cursor:wait}
+@media(min-width:601px){#plist td[data-l="Date"],#plist td[data-l="Parcel no."],#rday td[data-l="Parcel no."]{white-space:nowrap}#plist td[data-l="Items"],#rday td[data-l="Items"]{min-width:190px}}
+.btn.link{background:none;color:var(--honeyd);padding:6px 4px;min-height:auto;text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="hide" id="hdr">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true"><rect x="7" y="2" width="24" height="7" rx="2" fill="#2e1a06"/><path d="M5 12h28c2 0 3 1 3 3v21c0 3-2 5-5 5H7c-3 0-5-2-5-5V15c0-2 1-3 3-3z" fill="#fff4dc"/><path d="M4 22h30v14c0 2-2 4-4 4H8c-2 0-4-2-4-4z" fill="#c47f00"/><circle cx="13" cy="28" r="2.2" fill="#fff4dc" opacity=".7"/></svg>
+        <div><h1>Honey Mix Murabba</h1><small id="today">Okara, Pakistan</small></div>
+      </div>
+      <div class="who"><span>Logged in as</span><b id="uname"></b><button class="btn sm ghost" style="color:inherit;border-color:currentColor" id="logout" type="button">Log out</button></div>
+    </div>
+    <div class="bal hide" id="bal">
+      <div><span>Total balance</span><div class="num big" id="balv">...</div></div>
+      <div><span>Money in today</span><div class="num mini plus" id="tin"></div></div>
+      <div><span>Delivery charges today</span><div class="num mini" id="tdel"></div></div>
+      <div><span>Expenses today</span><div class="num mini" id="texp"></div></div>
+    </div>
+  </div>
+</header>
+<nav class="hide" id="nav"><div class="wrap tabs" id="tabs">
+  <a href="#home" data-v="home">Home</a>
+  <a href="#send" data-v="send" data-roles="admin user">Send parcel</a>
+  <a href="#parcels" data-v="parcels" data-roles="admin user">Receive / Return</a>
+  <a href="#production" data-v="production">Mix production</a>
+  <a href="#stock" data-v="stock">Stock</a>
+  <a href="#expenses" data-v="expenses" data-roles="admin user">Expenses</a>
+  <a href="#report" data-v="report" data-roles="admin">Report</a>
+</div></nav>
+
+<main class="wrap">
+<!-- LOGIN -->
+<section class="view on" id="v-login">
+  <form class="card login" id="loginForm">
+    <svg class="jar" width="64" height="70" viewBox="0 0 38 42" aria-hidden="true"><rect x="7" y="2" width="24" height="7" rx="2" fill="#2e1a06"/><path d="M5 12h28c2 0 3 1 3 3v21c0 3-2 5-5 5H7c-3 0-5-2-5-5V15c0-2 1-3 3-3z" fill="#ffe7b0"/><path d="M4 22h30v14c0 2-2 4-4 4H8c-2 0-4-2-4-4z" fill="#f2a516"/></svg>
+    <h2 style="text-align:center">Honey Mix Murabba</h2>
+    <p class="note" style="text-align:center;margin-bottom:16px">Log in to continue</p>
+    <div style="margin-bottom:12px"><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" required></div>
+    <div style="margin-bottom:16px"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div>
+    <button class="btn" style="width:100%" id="loginBtn">Login</button>
+    <div class="err-box hide" id="loginErr"></div>
+  </form>
+</section>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="head"><div><h2>Today</h2><p id="hdate"></p></div><a class="btn" href="#send" data-roles="admin user" style="text-decoration:none">+ Send new parcel</a></div>
+  <div class="grid" style="margin-bottom:16px" id="htiles"></div>
+  <div class="card"><h3>Mix Murabba packs in stock</h3><div class="chips" id="hstock"></div></div>
+  <div class="card"><h3>Parcels sent today</h3><div class="scroll"><table class="stack" id="htoday"></table></div></div>
+  <div class="card" data-roles="admin"><h3>Money in and out today</h3><div class="scroll"><table class="stack" id="ledger"></table></div></div>
+</section>
+
+<!-- SEND -->
+<section class="view" id="v-send">
+  <div class="head"><div><h2>Send parcel</h2><p>Date is filled in automatically (Pakistan time)</p></div></div>
+  <div class="rule"><b>Fill at least one box to save.</b> You can fill the empty boxes later from "Waiting for details" below. A saved parcel cannot be deleted.</div>
+  <form id="sendForm">
+  <div class="card">
+    <div class="f2">
+      <div><label for="sd">Date</label><input id="sd" readonly></div>
+      <div><label for="spn">Parcel number</label><input id="spn" placeholder="Can add later"></div>
+      <div><label for="sn">Customer name</label><input id="sn"></div>
+      <div><label for="sc">City</label><input id="sc"></div>
+      <div><label for="sp">Phone (optional)</label><input id="sp" inputmode="tel"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head" style="margin-bottom:10px"><h3 style="margin:0">What is in the parcel</h3><div class="chips" id="sstock"></div></div>
+    <div id="items"></div>
+    <button class="btn ghost" id="addItem" type="button">+ Add more item</button>
+    <div class="f2" style="margin-top:16px">
+      <div><label for="sdc">Delivery charge you paid (Rs)</label><input id="sdc" type="number" min="0" inputmode="numeric"></div>
+    </div>
+    <div class="total"><div><span class="note">Parcel price</span><div class="num" id="ptot">Rs 0</div></div><button class="btn" id="saveParcel">Save parcel</button></div>
+    <div class="err-box hide" id="sendErr"></div>
+  </div>
+  </form>
+  <div class="card">
+    <h3>Waiting for details</h3>
+    <p class="note" style="margin-bottom:12px" id="incNote">Saved parcels with empty boxes. Filled boxes are locked; only the empty ones can be filled.</p>
+    <div id="inc"><p class="loading">Loading...</p></div>
+  </div>
+</section>
+
+<!-- PARCELS -->
+<section class="view" id="v-parcels">
+  <div class="head"><div><h2>Receive money / Return</h2><p>Find a parcel, then mark it delivered or returned</p></div></div>
+  <div class="filters">
+    <div><label for="q">Search name, city or parcel no.</label><input id="q" placeholder="e.g. Bilal"></div>
+    <div><label for="qd">Date</label><input id="qd" type="date"></div>
+    <div><label for="qs">Status</label><select id="qs"><option value="">All</option><option value="in_process">In process</option><option value="delivered">Delivered</option><option value="returned">Returned</option></select></div>
+  </div>
+  <div class="card"><div class="scroll"><table class="stack" id="plist"></table></div></div>
+</section>
+
+<!-- PRODUCTION -->
+<section class="view" id="v-production">
+  <div class="head"><div><h2>Mix Murabba new production</h2><p>Enter what you used and how many dabis you made</p></div></div>
+  <form class="card" data-roles="admin user" id="prodForm">
+    <h3>Ingredients used (kg)</h3>
+    <div class="f2" id="pin"></div>
+    <h3 style="margin-top:8px">Dabis made</h3>
+    <div class="f2" id="pout"></div>
+    <div class="f2"><div><label for="pdn">Note (optional)</label><input id="pdn"></div></div>
+    <div class="total"><span class="note">Saves with today's date</span><button class="btn" id="saveProd">Save production</button></div>
+    <div class="err-box hide" id="prodErr"></div>
+  </form>
+  <div class="card"><h3>Past batches</h3><div class="scroll"><table class="stack" id="plog"></table></div></div>
+</section>
+
+<!-- STOCK -->
+<section class="view" id="v-stock">
+  <div class="head"><div><h2>Stock</h2><p>Dabis made minus dabis sent. Returned parcels go back into stock.</p></div></div>
+  <div class="card"><h3>Mix Murabba packs</h3><div class="scroll"><table id="stbl"></table></div></div>
+  <div class="card"><h3>Ingredients used this month (kg)</h3><div class="bars" id="use"></div></div>
+</section>
+
+<!-- EXPENSES -->
+<section class="view" id="v-expenses">
+  <div class="head"><div><h2>Expenses</h2><p>Every expense is taken out of the balance</p></div><div><label for="exd">Show date</label><input id="exd" type="date"></div></div>
+  <form class="card" id="expForm">
+    <div class="f2"><div><label for="ed">What for</label><input id="ed" required></div><div><label for="ea">Amount (Rs)</label><input id="ea" type="number" min="1" inputmode="numeric" required></div></div>
+    <button class="btn" id="saveExp">Add expense for today</button>
+    <div class="err-box hide" id="expErr"></div>
+  </form>
+  <div class="card"><h3 id="exh">Expenses list</h3><div class="scroll"><table class="stack" id="elist"></table></div><div class="total"><span class="note">Total</span><div class="num minus" id="etot"></div></div></div>
+</section>
+
+<!-- REPORT -->
+<section class="view" id="v-report">
+  <div class="head"><div><h2>Daily report</h2><p>Parcels sent each day and what happened to them</p></div>
+    <div class="row"><div><label for="rf">From</label><input id="rf" type="date"></div><div><label for="rt">To</label><input id="rt" type="date"></div></div></div>
+  <div class="grid" style="margin-bottom:16px" id="rtiles"></div>
+  <div class="card"><div class="scroll"><table class="stack" id="rtbl"></table></div><p class="note" style="margin-top:8px">Tap a day to see its parcels.</p></div>
+  <div class="card"><h3 id="rdh">Parcels of the day</h3><div class="scroll"><table class="stack" id="rday"></table></div></div>
+</section>
+</main>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
