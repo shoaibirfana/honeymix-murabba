@@ -90,6 +90,14 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .login .jar{display:block;margin:0 auto 10px}
 .note{font-size:13px;color:var(--soft)}
 .hide{display:none!important}
+.rule{background:var(--chip);border-left:4px solid var(--honey);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.miss{color:var(--soft);font-style:italic;font-size:14px}
+.st.inc{background:transparent;border:1.5px dashed var(--honeyd);color:var(--honeyd)}
+.st.done{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.incrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.incrow .f2{margin:10px 0}
+.lock{font-size:12px;color:var(--soft);font-weight:500}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--chip)}tr.sel td{background:var(--chip)}
 @media(max-width:720px){.item{grid-template-columns:1fr 1fr}.item>:first-child{grid-column:1/-1}.item .x{justify-self:end}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;text-align:left}.stack td:empty{display:none}}
 </style>
@@ -120,6 +128,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   <a href="#production" data-v="production">Mix production</a>
   <a href="#stock" data-v="stock">Stock</a>
   <a href="#expenses" data-v="expenses" data-roles="admin user">Expenses</a>
+  <a href="#report" data-v="report" data-roles="admin">Report</a>
 </div></nav>
 
 <main class="wrap">
@@ -147,9 +156,11 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <!-- SEND -->
 <section class="view" id="v-send">
   <div class="head"><div><h2>Send parcel</h2><p>Date is filled in automatically (Pakistan time)</p></div></div>
+  <div class="rule"><b>Fill at least one box to save.</b> You can fill the empty boxes later from "Waiting for details" below. A saved parcel cannot be deleted.</div>
   <div class="card">
     <div class="f2">
       <div><label for="sd">Date</label><input id="sd" readonly></div>
+      <div><label for="spn">Parcel number</label><input id="spn" placeholder="Can add later, e.g. TCS 7781 2290"></div>
       <div><label for="sn">Customer name</label><input id="sn" value="Muhammad Bilal"></div>
       <div><label for="sc">City</label><input id="sc" value="Faisalabad"></div>
       <div><label for="sp">Phone (optional)</label><input id="sp" value="0300 1234567"></div>
@@ -182,17 +193,30 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <button class="btn ghost">+ Add item</button>
     <div class="f2" style="margin-top:16px">
       <div><label for="sdc">Delivery charge you paid (Rs)</label><input id="sdc" value="250"></div>
-      <div><label for="stn">Tracking no. (optional)</label><input id="stn" value="TCS 7781 2290"></div>
     </div>
     <div class="total"><div><span class="note">Parcel price</span><div class="num">Rs 7,000</div></div><button class="btn">Save parcel</button></div>
   </div>
+  <div class="card">
+    <h3>Waiting for details</h3>
+    <p class="note" style="margin-bottom:12px">Saved parcels with empty boxes. Filled boxes are locked; only the empty ones can be filled.</p>
+    <div id="inc"></div>
+  </div>
+</section>
+
+<!-- REPORT (admin) -->
+<section class="view" id="v-report">
+  <div class="head"><div><h2>Daily report</h2><p>Parcels sent each day and what happened to them</p></div>
+    <div class="row"><div><label for="rf">From</label><input id="rf" type="date"></div><div><label for="rt">To</label><input id="rt" type="date"></div></div></div>
+  <div class="grid" style="margin-bottom:16px" id="rtiles"></div>
+  <div class="card"><div class="scroll"><table class="stack" id="rtbl"></table></div></div>
+  <div class="card"><h3 id="rdh"></h3><div class="scroll"><table class="stack" id="rday"></table></div></div>
 </section>
 
 <!-- PARCELS -->
 <section class="view" id="v-parcels">
   <div class="head"><div><h2>Receive money / Return</h2><p>Find a parcel, then mark it delivered or returned</p></div></div>
   <div class="filters">
-    <div><label for="q">Search name or city</label><input id="q" placeholder="e.g. Bilal"></div>
+    <div><label for="q">Search name, city or parcel no.</label><input id="q" placeholder="e.g. Bilal or TCS 7781"></div>
     <div><label for="qd">Date</label><input id="qd" type="date"></div>
     <div><label for="qs">Status</label><select id="qs"><option value="">All</option><option value="in_process">In process</option><option value="delivered">Delivered</option><option value="returned">Returned</option></select></div>
   </div>
@@ -236,29 +260,46 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 const ING=['Saib','Bahi','Harir','Gagor','Amla','Honey','Badam','Kishmish'];
 const USED=[6,5,4,3,4,8,1,1];
 const PACKS=[{n:'Dabi 1/2 kg',made:30,sent:22},{n:'Dabi 1 Pao',made:15,sent:10}];
-const P=[
- {d:'03 Dec',name:'Muhammad Bilal',city:'Faisalabad',items:'1 kg Bahi, 2 x Dabi 1/2 kg',price:4200,del:250,st:'in_process',rec:0},
- {d:'03 Dec',name:'Ayesha Khan',city:'Lahore',items:'1 kg Harir + 1 kg Amla',price:2600,del:220,st:'in_process',rec:0},
- {d:'03 Dec',name:'Usman Ali',city:'Multan',items:'3 x Dabi 1 Pao',price:2400,del:200,st:'in_process',rec:0},
- {d:'02 Dec',name:'Sana Tariq',city:'Karachi',items:'2 x Dabi 1/2 kg',price:3000,del:350,st:'delivered',rec:3000},
- {d:'02 Dec',name:'Hamza Iqbal',city:'Sahiwal',items:'1 kg Saib, 1 kg Honey',price:3800,del:180,st:'delivered',rec:3800},
- {d:'01 Dec',name:'Rizwan Ahmed',city:'Okara',items:'1 x Dabi 1/2 kg',price:1500,del:150,st:'returned',rec:0}
-];
-const EXP=[{t:'Packing tape and boxes',a:650},{t:'Rickshaw to TCS office',a:300}];
-const BATCH=[{d:'28 Nov',ing:'Saib 3, Bahi 3, Harir 2, Gagor 2, Amla 2, Honey 4, Badam 0.5, Kishmish 0.5',h:20,q:10},{d:'15 Nov',ing:'Saib 3, Bahi 2, Harir 2, Gagor 1, Amla 2, Honey 4, Badam 0.5, Kishmish 0.5',h:10,q:5}];
-const rs=n=>'Rs '+Math.abs(n).toLocaleString('en-PK');
-const $=id=>document.getElementById(id);
-let role='admin';
-
 const now=new Date();
 const pk=new Date(now.getTime()+(now.getTimezoneOffset()+300)*60000);
+const dayAt=o=>{const x=new Date(pk);x.setDate(x.getDate()-o);return x};
+const lab=o=>dayAt(o).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+const iso=o=>{const x=dayAt(o);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const P=[
+ {o:0,pno:'TCS 7781 2290',name:'Muhammad Bilal',city:'Faisalabad',items:'1 kg Bahi, 2 x Dabi 1/2 kg',price:4200,del:250,st:'in_process',rec:0},
+ {o:0,pno:'',name:'Ayesha Khan',city:'Lahore',items:'1 kg Harir + 1 kg Amla',price:2600,del:null,st:'in_process',rec:0},
+ {o:0,pno:'LEO 5512 0083',name:'',city:'Multan',items:'',price:null,del:200,st:'in_process',rec:0},
+ {o:1,pno:'TCS 7781 1904',name:'Usman Ali',city:'Multan',items:'3 x Dabi 1 Pao',price:2400,del:200,st:'delivered',rec:2400},
+ {o:1,pno:'MP 3301 8842',name:'Sana Tariq',city:'Karachi',items:'2 x Dabi 1/2 kg',price:3000,del:350,st:'delivered',rec:3000},
+ {o:1,pno:'TCS 7781 1877',name:'Rizwan Ahmed',city:'Okara',items:'1 x Dabi 1/2 kg',price:1500,del:150,st:'returned',rec:0},
+ {o:1,pno:'LEO 5511 9921',name:'Zubair Hassan',city:'Sialkot',items:'1 kg Gagor',price:1400,del:230,st:'in_process',rec:0},
+ {o:2,pno:'TCS 7780 6612',name:'Hamza Iqbal',city:'Sahiwal',items:'1 kg Saib, 1 kg Honey',price:3800,del:180,st:'delivered',rec:3800},
+ {o:2,pno:'TCS 7780 6650',name:'Nadia Pervaiz',city:'Gujranwala',items:'1 x Dabi 1/2 kg, 1 kg Honey',price:3500,del:200,st:'delivered',rec:3500},
+ {o:2,pno:'LEO 5510 2231',name:'Kashif Mehmood',city:'Lahore',items:'2 x Dabi 1 Pao',price:1600,del:220,st:'returned',rec:0},
+ {o:3,pno:'MP 3300 1175',name:'Fatima Zahra',city:'Islamabad',items:'2 x Dabi 1/2 kg',price:3000,del:300,st:'delivered',rec:3000},
+ {o:3,pno:'TCS 7779 9020',name:'Imran Shah',city:'Okara',items:'1 kg Saib',price:1300,del:120,st:'delivered',rec:1300},
+ {o:3,pno:'TCS 7779 9046',name:'Ali Raza',city:'Bahawalpur',items:'1 kg Mix Murabba (made new)',price:2800,del:260,st:'delivered',rec:2800}
+];
+const F=[['pno','Parcel number'],['name','Customer name'],['city','City'],['items','Items'],['price','Price (Rs)'],['del','Delivery charge (Rs)']];
+const empty=v=>v===''||v==null;
+const missing=p=>F.filter(f=>empty(p[f[0]]));
+const EXP=[{t:'Packing tape and boxes',a:650},{t:'Rickshaw to TCS office',a:300}];
+const BATCH=[{d:'28 Nov',ing:'Saib 3, Bahi 3, Harir 2, Gagor 2, Amla 2, Honey 4, Badam 0.5, Kishmish 0.5',h:20,q:10},{d:'15 Nov',ing:'Saib 3, Bahi 2, Harir 2, Gagor 1, Amla 2, Honey 4, Badam 0.5, Kishmish 0.5',h:10,q:5}];
+const rs=n=>'Rs '+Math.abs(n||0).toLocaleString('en-PK');
+const $=id=>document.getElementById(id);
+const MISS='<span class="miss">Not filled</span>';
+const tx=v=>empty(v)?MISS:v;
+const mo=v=>empty(v)?MISS:rs(v);
+let role='admin';
+
 const ds=pk.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 $('today').textContent='Okara, Pakistan, '+ds;
 $('hdate').textContent=ds;
 $('sd').value=pk.toLocaleDateString('en-GB');
 
-const today=P.filter(p=>p.d==='03 Dec');
-const tin=3000+3800, tdel=today.reduce((s,p)=>s+p.del,0), texp=EXP.reduce((s,e)=>s+e.a,0);
+const today=P.filter(p=>p.o===0);
+const got=P.filter(p=>p.o===1&&p.st==='delivered');
+const tin=got.reduce((s,p)=>s+p.rec,0), tdel=today.reduce((s,p)=>s+(p.del||0),0), texp=EXP.reduce((s,e)=>s+e.a,0);
 $('balv').textContent=rs(48650);
 $('tin').textContent='+ '+rs(tin);
 $('tdel').textContent='- '+rs(tdel);
@@ -271,30 +312,63 @@ $('sstock').innerHTML=stockChips();
 $('htiles').innerHTML=[
  ['Sent today',today.length],
  ['In process',P.filter(p=>p.st==='in_process').length],
- ['Delivered',P.filter(p=>p.st==='delivered').length],
+ ['Waiting for details',P.filter(p=>missing(p).length).length],
  ['Returned',P.filter(p=>p.st==='returned').length]
 ].map(t=>`<div class="tile"><div class="num">${t[1]}</div><span>${t[0]}</span></div>`).join('');
 
 const stName={in_process:'In process',delivered:'Delivered',returned:'Returned'};
-$('htoday').innerHTML='<thead><tr><th>Name</th><th>City</th><th>Items</th><th>Status</th></tr></thead>'+
- today.map(p=>`<tr><td data-l="Name">${p.name}</td><td data-l="City">${p.city}</td><td data-l="Items">${p.items}</td><td data-l="Status"><span class="st ${p.st}">${stName[p.st]}</span></td></tr>`).join('');
+const badge=p=>`<span class="st ${p.st}">${stName[p.st]}</span>${missing(p).length?' <span class="st inc">Details missing</span>':''}`;
+$('htoday').innerHTML='<thead><tr><th>Parcel no.</th><th>Name</th><th>City</th><th>Items</th><th>Status</th></tr></thead>'+
+ today.map(p=>`<tr><td data-l="Parcel no.">${tx(p.pno)}</td><td data-l="Name">${tx(p.name)}</td><td data-l="City">${tx(p.city)}</td><td data-l="Items">${tx(p.items)}</td><td data-l="Status">${badge(p)}</td></tr>`).join('');
 
-const L=[['Sana Tariq, Karachi','Parcel money',3000],['Hamza Iqbal, Sahiwal','Parcel money',3800],...today.map(p=>[p.name+', '+p.city,'Delivery charge',-p.del]),...EXP.map(e=>[e.t,'Expense',-e.a])];
+const L=[...got.map(p=>[p.name+', '+p.city,'Parcel money',p.rec]),...today.filter(p=>p.del).map(p=>[(p.name||p.pno)+', '+p.city,'Delivery charge',-p.del]),...EXP.map(e=>[e.t,'Expense',-e.a])];
 $('ledger').innerHTML='<thead><tr><th>Detail</th><th>Type</th><th class="n">Amount</th></tr></thead>'+
  L.map(l=>`<tr><td data-l="Detail">${l[0]}</td><td data-l="Type">${l[1]}</td><td class="n ${l[2]>0?'plus':'minus'}" data-l="Amount">${l[2]>0?'+ ':'- '}${rs(l[2])}</td></tr>`).join('');
 
 $('cmix').innerHTML='<label style="grid-column:1/-1;font-weight:600">Ingredients for this new mix (kg)</label>'+ING.map((n,i)=>`<div><label for="cm${i}">${n}</label><input id="cm${i}" value="${[0.2,0.15,0.1,0.1,0.1,0.3,0.03,0.02][i]}"></div>`).join('');
 $('pin').innerHTML=ING.map((n,i)=>`<div><label for="pi${i}">${n}</label><input id="pi${i}" value="${[3,3,2,2,2,4,0.5,0.5][i]}"></div>`).join('');
 
+/* Waiting for details */
+let openInc=0;
+const drawInc=()=>{
+ const L2=P.filter(p=>missing(p).length);
+ $('inc').innerHTML=L2.map((p,i)=>{const m=missing(p);return `<div class="incrow"><div class="row" style="justify-content:space-between"><div><b>${p.name||p.pno||'Parcel'}</b> <span class="note">${lab(p.o)}${p.city?', '+p.city:''}</span><br><span class="st inc">${m.length} empty: ${m.map(f=>f[1].replace(' (Rs)','')).join(', ')}</span></div>${openInc===i?'':`<button class="btn sm ghost" data-inc="${i}">Fill details</button>`}</div>${openInc===i?`<div class="f2">${F.map(f=>{const v=p[f[0]];return empty(v)?`<div><label for="if-${i}-${f[0]}">${f[1]}</label><input id="if-${i}-${f[0]}" placeholder="Fill now"></div>`:`<div><label for="if-${i}-${f[0]}">${f[1]} <span class="lock">(locked)</span></label><input id="if-${i}-${f[0]}" readonly value="${typeof v==='number'?rs(v):v}"></div>`}).join('')}</div><div class="row"><button class="btn">Save details</button><span class="note">Filled boxes cannot be changed by Awais. Only admin can correct them.</span></div>`:''}</div>`}).join('')||'<p class="note">All parcels have full details.</p>';
+};
+$('inc').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if(b){openInc=+b.dataset.inc;drawInc()}});
+drawInc();
+
 const drawList=()=>{
- const q=$('q').value.trim().toLowerCase(),s=$('qs').value;
- const rows=P.filter(p=>(!q||(p.name+p.city).toLowerCase().includes(q))&&(!s||p.st===s));
- $('plist').innerHTML='<thead><tr><th>Date</th><th>Name</th><th>City</th><th>Status</th><th class="n">Price</th><th class="n">Delivery</th><th class="n">Received</th><th class="n">Net</th><th></th></tr></thead>'+
- (rows.length?rows.map((p,i)=>{const net=p.rec-p.del;return `<tr><td data-l="Date">${p.d}</td><td data-l="Name"><b>${p.name}</b></td><td data-l="City">${p.city}</td><td data-l="Status"><span class="st ${p.st}">${stName[p.st]}</span></td><td class="n" data-l="Price">${rs(p.price)}</td><td class="n minus" data-l="Delivery">- ${rs(p.del)}</td><td class="n" data-l="Received">${p.rec?rs(p.rec):''}</td><td class="n ${net>=0?'plus':'minus'}" data-l="Net">${p.st==='in_process'?'':(net>=0?'+ ':'- ')+rs(net)}</td><td data-l="">${p.st==='in_process'?'<button class="btn sm ghost" data-open="'+i+'">Update</button>':''}</td></tr>${p.st==='in_process'&&i===0?`<tr><td colspan="9" style="border:0;padding:0"><div class="upd"><div class="f2"><div><label for="ra">Money received (Rs)</label><input id="ra" value="${p.price}"></div><div><label>Net after delivery</label><input readonly value="+ ${rs(p.price-p.del)}"></div></div><div class="row"><button class="btn g">Mark delivered</button><button class="btn r">Mark returned (no money)</button></div></div></td></tr>`:''}`}).join(''):'<tr><td colspan="9" class="note">No parcel found</td></tr>');
+ const q=$('q').value.trim().toLowerCase(),s=$('qs').value,d=$('qd').value;
+ const rows=P.filter(p=>(!q||(p.name+' '+p.city+' '+p.pno).toLowerCase().includes(q))&&(!s||p.st===s)&&(!d||iso(p.o)===d));
+ $('plist').innerHTML='<thead><tr><th>Date</th><th>Parcel no.</th><th>Name</th><th>City</th><th>Status</th><th class="n">Price</th><th class="n">Delivery</th><th class="n">Received</th><th class="n">Net</th><th></th></tr></thead>'+
+ (rows.length?rows.map(p=>{const net=p.rec-(p.del||0);return `<tr><td data-l="Date">${lab(p.o)}</td><td data-l="Parcel no.">${tx(p.pno)}</td><td data-l="Name"><b>${tx(p.name)}</b></td><td data-l="City">${tx(p.city)}</td><td data-l="Status">${badge(p)}</td><td class="n" data-l="Price">${mo(p.price)}</td><td class="n minus" data-l="Delivery">${empty(p.del)?MISS:'- '+rs(p.del)}</td><td class="n" data-l="Received">${p.rec?rs(p.rec):''}</td><td class="n ${net>=0?'plus':'minus'}" data-l="Net">${p.st==='in_process'?'':(net>=0?'+ ':'- ')+rs(net)}</td><td data-l="">${p.st==='in_process'?'<button class="btn sm ghost">Update</button>':''}</td></tr>${p===P[0]?`<tr><td colspan="10" style="border:0;padding:0"><div class="upd"><div class="f2"><div><label for="ra">Money received (Rs)</label><input id="ra" value="${p.price}"></div><div><label>Net after delivery</label><input readonly value="+ ${rs(p.price-p.del)}"></div></div><div class="row"><button class="btn g">Mark delivered</button><button class="btn r">Mark returned (no money)</button></div></div></td></tr>`:''}`}).join(''):'<tr><td colspan="10" class="note">No parcel found</td></tr>');
 };
 $('q').addEventListener('input',drawList);
 $('qs').addEventListener('change',drawList);
+$('qd').addEventListener('change',drawList);
 drawList();
+
+/* Report */
+$('rf').value=iso(3);$('rt').value=iso(0);
+let selDay=1;
+const drawReport=()=>{
+ const f=$('rf').value,t=$('rt').value;
+ const days=[...new Set(P.map(p=>p.o))].filter(o=>(!f||iso(o)>=f)&&(!t||iso(o)<=t)).sort((a,b)=>a-b);
+ const R=days.map(o=>{const ps=P.filter(p=>p.o===o);const c=s=>ps.filter(p=>p.st===s).length;const rec=ps.reduce((s,p)=>s+p.rec,0),del=ps.reduce((s,p)=>s+(p.del||0),0);return {o,n:ps.length,dl:c('delivered'),rt:c('returned'),ip:c('in_process'),rec,del,net:rec-del}});
+ const sum=k=>R.reduce((s,r)=>s+r[k],0);
+ const net=sum('net');
+ $('rtiles').innerHTML=[['Parcels sent',sum('n')],['Delivered',sum('dl')],['Returned',sum('rt')],['Still pending',sum('ip')],['Net money',(net<0?'- ':'')+rs(net)]].map(x=>`<div class="tile"><div class="num">${x[1]}</div><span>${x[0]}</span></div>`).join('');
+ $('rtbl').innerHTML='<thead><tr><th>Date</th><th class="n">Sent</th><th class="n">Delivered</th><th class="n">Returned</th><th class="n">Pending</th><th class="n">Money in</th><th class="n">Delivery</th><th class="n">Net</th><th>Day status</th></tr></thead>'+
+ (R.length?R.map(r=>`<tr class="pick${r.o===selDay?' sel':''}" data-day="${r.o}"><td data-l="Date"><b>${lab(r.o)}</b></td><td class="n" data-l="Sent">${r.n}</td><td class="n" data-l="Delivered">${r.dl}</td><td class="n" data-l="Returned">${r.rt}</td><td class="n" data-l="Pending">${r.ip}</td><td class="n plus" data-l="Money in">${r.rec?'+ '+rs(r.rec):''}</td><td class="n minus" data-l="Delivery">- ${rs(r.del)}</td><td class="n ${r.net>=0?'plus':'minus'}" data-l="Net">${r.ip&&!r.rec?'':(r.net>=0?'+ ':'- ')+rs(r.net)}</td><td data-l="Day status">${r.ip?`<span class="st in_process">${r.ip} pending</span>`:'<span class="st done">All completed</span>'}</td></tr>`).join(''):'<tr><td colspan="9" class="note">No parcels in these dates</td></tr>');
+ const ps=P.filter(p=>p.o===selDay);
+ $('rdh').textContent='Parcels of '+dayAt(selDay).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ $('rday').innerHTML='<thead><tr><th>Parcel no.</th><th>Name</th><th>City</th><th>Status</th><th class="n">Received</th><th class="n">Net</th></tr></thead>'+
+ ps.map(p=>{const n=p.rec-(p.del||0);return `<tr><td data-l="Parcel no.">${tx(p.pno)}</td><td data-l="Name">${tx(p.name)}</td><td data-l="City">${tx(p.city)}</td><td data-l="Status">${badge(p)}</td><td class="n" data-l="Received">${p.rec?rs(p.rec):''}</td><td class="n ${n>=0?'plus':'minus'}" data-l="Net">${p.st==='in_process'?'':(n>=0?'+ ':'- ')+rs(n)}</td></tr>`}).join('');
+};
+$('rtbl').addEventListener('click',e=>{const r=e.target.closest('[data-day]');if(r){selDay=+r.dataset.day;drawReport()}});
+$('rf').addEventListener('change',drawReport);
+$('rt').addEventListener('change',drawReport);
+drawReport();
 
 $('plog').innerHTML='<thead><tr><th>Date</th><th>Ingredients used (kg)</th><th class="n">1/2 kg</th><th class="n">Pao</th></tr></thead>'+
  BATCH.map(b=>`<tr><td data-l="Date">${b.d}</td><td data-l="Ingredients">${b.ing}</td><td class="n" data-l="1/2 kg">${b.h}</td><td class="n" data-l="Pao">${b.q}</td></tr>`).join('');

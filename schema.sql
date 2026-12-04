@@ -73,31 +73,44 @@ CREATE TABLE production_outputs (
 );
 
 /* 5. SEND PARCEL (tab: "Send Parcel")
+   A parcel can be saved with only ONE box filled; the rest are filled later.
+   Once a box is filled, a normal user cannot change it (only admin can correct it).
+   A saved parcel can never be deleted (trigger below).
    Status flow: in_process -> delivered | returned
    net_amount = received_amount - delivery_charge (returned: 0 - delivery_charge) */
 CREATE TABLE parcels (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
     sent_date         TEXT NOT NULL DEFAULT (date('now', '+5 hours')),
-    customer_name     TEXT NOT NULL,
-    city              TEXT NOT NULL,
+    parcel_no         TEXT UNIQUE,            /* courier number, can be added later */
+    customer_name     TEXT,
+    city              TEXT,
     phone             TEXT,
-    tracking_no       TEXT,
-    total_price       REAL NOT NULL DEFAULT 0 CHECK (total_price >= 0),
-    delivery_charge   REAL NOT NULL DEFAULT 0 CHECK (delivery_charge >= 0),
+    total_price       REAL CHECK (total_price >= 0),
+    delivery_charge   REAL CHECK (delivery_charge >= 0),
     status            TEXT NOT NULL DEFAULT 'in_process'
                       CHECK (status IN ('in_process', 'delivered', 'returned')),
     received_amount   REAL NOT NULL DEFAULT 0 CHECK (received_amount >= 0),
-    net_amount        REAL GENERATED ALWAYS AS (received_amount - delivery_charge) VIRTUAL,
+    net_amount        REAL GENERATED ALWAYS AS (received_amount - COALESCE(delivery_charge, 0)) VIRTUAL,
     status_updated_at TEXT,
     status_updated_by INTEGER REFERENCES users(id),
     created_by        INTEGER NOT NULL REFERENCES users(id),
     created_at        TEXT NOT NULL DEFAULT (datetime('now', '+5 hours')),
-    CHECK (status <> 'returned' OR received_amount = 0)
+    CHECK (status <> 'returned' OR received_amount = 0),
+    /* at least one box must be filled */
+    CHECK (parcel_no IS NOT NULL OR customer_name IS NOT NULL OR city IS NOT NULL
+           OR phone IS NOT NULL OR total_price IS NOT NULL OR delivery_charge IS NOT NULL)
 );
+
+/* Saved parcels can never be deleted */
+CREATE TRIGGER parcels_no_delete BEFORE DELETE ON parcels
+BEGIN
+    SELECT RAISE(ABORT, 'A saved parcel cannot be deleted');
+END;
 
 CREATE INDEX idx_parcels_date   ON parcels(sent_date);
 CREATE INDEX idx_parcels_name   ON parcels(customer_name);
 CREATE INDEX idx_parcels_status ON parcels(status);
+CREATE INDEX idx_parcels_no     ON parcels(parcel_no);
 
 /* Lines inside a parcel. Three kinds:
    ingredient : loose item, e.g. 1 kg Bahi          -> ingredient_id + quantity (kg)
@@ -119,6 +132,11 @@ CREATE TABLE parcel_items (
 );
 
 CREATE INDEX idx_parcel_items_parcel ON parcel_items(parcel_id);
+
+CREATE TRIGGER parcel_items_no_delete BEFORE DELETE ON parcel_items
+BEGIN
+    SELECT RAISE(ABORT, 'Items of a saved parcel cannot be deleted');
+END;
 
 /* Ingredient breakdown of a custom mix line (only for item_type = 'mix_custom') */
 CREATE TABLE parcel_item_components (
@@ -174,11 +192,11 @@ GROUP BY pr.production_date, i.name;
 /* Money ledger: + received money, - delivery charges, - expenses */
 CREATE VIEW v_ledger AS
 SELECT sent_date AS entry_date, 'delivery_charge' AS entry_type, id AS ref_id,
-       customer_name || ' (' || city || ')' AS description, -delivery_charge AS amount
+       COALESCE(customer_name, parcel_no, 'Parcel ' || id) AS description, -delivery_charge AS amount
 FROM parcels WHERE delivery_charge > 0
 UNION ALL
 SELECT date(status_updated_at), 'parcel_received', id,
-       customer_name || ' (' || city || ')', received_amount
+       COALESCE(customer_name, parcel_no, 'Parcel ' || id), received_amount
 FROM parcels WHERE status = 'delivered' AND received_amount > 0
 UNION ALL
 SELECT expense_date, 'expense', id, description, -amount
@@ -197,3 +215,29 @@ SELECT entry_date,
        SUM(amount)                                                               AS net
 FROM v_ledger
 GROUP BY entry_date;
+
+/* Admin daily report: parcels sent each day and what happened to them */
+CREATE VIEW v_daily_parcel_report AS
+SELECT sent_date,
+       COUNT(*)                                           AS parcels_sent,
+       SUM(status = 'delivered')                          AS delivered,
+       SUM(status = 'returned')                           AS returned,
+       SUM(status = 'in_process')                         AS pending,
+       SUM(received_amount)                               AS money_in,
+       SUM(COALESCE(delivery_charge, 0))                  AS delivery_charges,
+       SUM(received_amount) - SUM(COALESCE(delivery_charge, 0)) AS net,
+       CASE WHEN SUM(status = 'in_process') = 0 THEN 'All completed'
+            ELSE SUM(status = 'in_process') || ' pending' END AS day_status
+FROM parcels
+GROUP BY sent_date;
+
+/* Parcels that still have empty boxes ("Waiting for details") */
+CREATE VIEW v_parcels_incomplete AS
+SELECT p.*,
+       (parcel_no IS NULL) + (customer_name IS NULL) + (city IS NULL)
+     + (total_price IS NULL) + (delivery_charge IS NULL)
+     + (NOT EXISTS (SELECT 1 FROM parcel_items i WHERE i.parcel_id = p.id)) AS empty_boxes
+FROM parcels p
+WHERE parcel_no IS NULL OR customer_name IS NULL OR city IS NULL
+   OR total_price IS NULL OR delivery_charge IS NULL
+   OR NOT EXISTS (SELECT 1 FROM parcel_items i WHERE i.parcel_id = p.id);
